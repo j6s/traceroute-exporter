@@ -6,6 +6,11 @@ on:
       - main
     tags:
       - '*'
+  # Periodically rebuild `dev` and the most recent release to pull in
+  # upstream updates (base images, alpine packages).
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,11 +21,53 @@ env:
   GHCR_IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
-  build-and-push:
+  targets:
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Determine refs to build
+        id: targets
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # Build exactly what was pushed
+            if [ "${{ github.ref_type }}" = "tag" ]; then
+              matrix='[{"ref":"${{ github.ref_name }}","is_tag":true}]'
+            else
+              matrix='[{"ref":"${{ github.ref_name }}","is_tag":false}]'
+            fi
+          else
+            # Scheduled / manual rebuild: main plus the most recent stable release
+            matrix='[{"ref":"main","is_tag":false}'
+            latest_tag=$(git tag --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
+            if [ -n "$latest_tag" ]; then
+              matrix="${matrix},{\"ref\":\"${latest_tag}\",\"is_tag\":true}"
+            fi
+            matrix="${matrix}]"
+          fi
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
+          echo "Building: ${matrix}"
+
+  build-and-push:
+    needs: targets
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.targets.outputs.matrix) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -45,6 +92,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
+          # Derive ref/sha from the checked out commit instead of the triggering
+          # event, so scheduled rebuilds of a tag get the tag's docker tags.
+          context: git
           images: |
             ${{ env.DOCKERHUB_IMAGE }}
             ${{ env.GHCR_IMAGE }}
@@ -58,10 +108,10 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
-            # `latest` follows the most recently pushed git tag
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            # `latest` follows the most recent git tag
+            type=raw,value=latest,enable=${{ matrix.is_tag }}
             # `dev` follows the latest commit on main
-            type=raw,value=dev,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=dev,enable=${{ !matrix.is_tag && matrix.ref == 'main' }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
@@ -69,7 +119,9 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
+          # Always pull fresh base images and never use the layer cache, so
+          # every build picks up the latest upstream packages.
+          pull: true
+          no-cache: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max

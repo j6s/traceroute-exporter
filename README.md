@@ -41,6 +41,9 @@ Images are built for `linux/amd64` and `linux/arm64` and published to two regist
 
 Pre-releases (e.g. `v1.4.0-rc1`) only get their own full version tag, not the `1.4` / `1` shortcuts.
 
+`dev` and the tags of the most recent release (e.g. `latest`, `1`, `1.3`, `1.3.2`) are rebuilt
+weekly to pick up updates to the base image and system packages. Older releases are not rebuilt.
+
 ## Example metrics
 
 Called using `http://localhost:9094/metrics?destination=1.1.1.1&destination=8.8.8.8`
