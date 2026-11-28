@@ -28,6 +28,10 @@ Images are built for `linux/amd64` and `linux/arm64` and published to two regist
 | Docker Hub                | `thej6s/traceroute-exporter`            |
 | GitHub Container Registry | `ghcr.io/j6s/traceroute-exporter`       |
 
+[![Docker Hub version](https://img.shields.io/docker/v/thej6s/traceroute-exporter?sort=semver&label=thej6s%2Ftraceroute-exporter)](https://hub.docker.com/r/thej6s/traceroute-exporter/tags)
+[![Latest release](https://img.shields.io/github/v/tag/j6s/traceroute-exporter?sort=semver&label=ghcr.io%2Fj6s%2Ftraceroute-exporter)](https://github.com/j6s/traceroute-exporter/pkgs/container/traceroute-exporter)
+[![Docker image size](https://img.shields.io/docker/image-size/thej6s/traceroute-exporter?sort=semver)](https://hub.docker.com/r/thej6s/traceroute-exporter)
+
 ### Tags
 
 | Tag                     | Description                                                          |
