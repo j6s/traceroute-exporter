@@ -6,11 +6,14 @@ order to monitor the number of hops are needed to a given destination host.
 ## Usage
 
 ```
-# Directly
-$ go run main.go --listen ':9094'
+# Directly from source
+$ go run ./cmd/traceroute-exporter --listen ':9094'
+
+# Install the binary into $GOPATH/bin
+$ go install github.com/j6s/traceroute-exporter/cmd/traceroute-exporter@latest
 
 # Docker
-$ docker run --rm thej6s/traceroute-exporter --listen ':9094'
+$ docker run --rm -p 9094:9094 thej6s/traceroute-exporter --listen ':9094'
 ```
 
 Now call `localhost:9094/metrics?destination=1.1.1.1`.
@@ -37,15 +40,14 @@ Images are built for `linux/amd64` and `linux/arm64` and published to two regist
 | Tag                     | Description                                                          |
 |-------------------------|----------------------------------------------------------------------|
 | `latest`                | The most recently released git tag                                   |
-| `<git tag>` (`v1.3.2`)  | Every git tag is published under its exact name                      |
-| `1.3.2`                 | The full version of a release, without the `v` prefix                |
-| `1.3`                   | The latest `1.3.x` release                                           |
+| `<git tag>` (`1.0.1`)   | Every git tag is published under its exact name                      |
+| `1.0`                   | The latest `1.0.x` release                                           |
 | `1`                     | The latest `1.x` release                                             |
 | `dev`                   | The latest commit on `main`, regardless of releases. May be unstable |
 
-Pre-releases (e.g. `v1.4.0-rc1`) only get their own full version tag, not the `1.4` / `1` shortcuts.
+Pre-releases (e.g. `1.1.0-rc1`) only get their own full version tag, not the `1.1` / `1` shortcuts.
 
-`dev` and the tags of the most recent release (e.g. `latest`, `1`, `1.3`, `1.3.2`) are rebuilt
+`dev` and the tags of the most recent release (e.g. `latest`, `1`, `1.0`, `1.0.1`) are rebuilt
 weekly to pick up updates to the base image and system packages. Older releases are not rebuilt.
 
 ## Example metrics
