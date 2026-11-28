@@ -19,6 +19,28 @@ For multiple destinations, add the `destination` query parameter multiple times.
 **Note:** Using the docker contains will always add an additional hop for the machine-internal
 routing between the docker client and host.
 
+## Docker images
+
+Images are built for `linux/amd64` and `linux/arm64` and published to two registries:
+
+| Registry                  | Image                                   |
+|---------------------------|-----------------------------------------|
+| Docker Hub                | `thej6s/traceroute-exporter`            |
+| GitHub Container Registry | `ghcr.io/j6s/traceroute-exporter`       |
+
+### Tags
+
+| Tag                     | Description                                                          |
+|-------------------------|----------------------------------------------------------------------|
+| `latest`                | The most recently released git tag                                   |
+| `<git tag>` (`v1.3.2`)  | Every git tag is published under its exact name                      |
+| `1.3.2`                 | The full version of a release, without the `v` prefix                |
+| `1.3`                   | The latest `1.3.x` release                                           |
+| `1`                     | The latest `1.x` release                                             |
+| `dev`                   | The latest commit on `main`, regardless of releases. May be unstable |
+
+Pre-releases (e.g. `v1.4.0-rc1`) only get their own full version tag, not the `1.4` / `1` shortcuts.
+
 ## Example metrics
 
 Called using `http://localhost:9094/metrics?destination=1.1.1.1&destination=8.8.8.8`
